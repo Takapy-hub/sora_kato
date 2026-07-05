@@ -285,17 +285,20 @@ class Globe {
 
   /* ── Resize ── */
   _resize() {
-    const wrap = this.canvas.parentElement;
-    const size = Math.min(wrap.clientWidth || 400, 520);
+    /*
+     * Use the actual CSS-rendered width (respects max-width, media queries).
+     * Do NOT set style.width/height — let CSS + aspect-ratio:1 control display.
+     * Previously, setting style.height = size while CSS max-width capped style.width
+     * caused a non-square canvas on mobile (the squished-globe bug).
+     */
+    const rect = this.canvas.getBoundingClientRect();
+    const size = Math.round(rect.width) || 400;
     const dpr  = Math.min(window.devicePixelRatio || 1, 2);
 
     this.size = size;
     this.canvas.width  = size * dpr;
     this.canvas.height = size * dpr;
-    this.canvas.style.width  = size + "px";
-    this.canvas.style.height = size + "px";
 
-    /* Reset context after changing canvas dimensions */
     this.ctx = this.canvas.getContext("2d");
     this.ctx.scale(dpr, dpr);
 
@@ -668,10 +671,25 @@ if (popupClose) {
 /* ── Init globe ───────────────────────────────────────────────── */
 const globeCanvas = document.getElementById("globe-canvas");
 if (globeCanvas) {
-  /* Double RAF: first frame finishes layout, second frame is safe to read clientWidth */
+  /* Double RAF: first frame finishes layout, second frame is safe to read getBoundingClientRect */
   requestAnimationFrame(() => {
     requestAnimationFrame(() => {
       window.globe = new Globe(globeCanvas);
     });
   });
+}
+
+/* ── Hero video: enforce autoplay for mobile Safari ─────────────── */
+const heroVideo = document.querySelector(".hero-video");
+if (heroVideo) {
+  heroVideo.muted        = true;
+  heroVideo.defaultMuted = true;
+
+  const tryPlay = () => heroVideo.play().catch(() => { /* blocked — poster shows */ });
+
+  if (heroVideo.readyState >= 2) {   /* HAVE_CURRENT_DATA: enough to play */
+    tryPlay();
+  } else {
+    heroVideo.addEventListener("loadeddata", tryPlay, { once: true });
+  }
 }

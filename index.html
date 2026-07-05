@@ -2,9 +2,7 @@
 <html lang="ja" data-lang="ja">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>SORA | 世界中に、祭りが生まれる瞬間を。</title>
     <meta name="description" content="日本の祭りやよさこいを通して、国籍や言語を越えて人がつながる場所をつくる活動を紹介するSoraの個人サイト。パフォーマンス出演・ワークショップ・OMATSURI TALKのご依頼はこちらから。">
     <meta property="og:type" content="website">
@@ -43,9 +41,11 @@
       <section class="hero" id="hero" aria-label="SORA — Creating festivals around the world">
         <div class="hero-media" aria-hidden="true">
           <!-- Hero video. Poster shows instantly; video plays over it once loaded. -->
-          <video class="hero-video" autoplay muted loop playsinline
+          <video class="hero-video"
+                 autoplay muted loop playsinline webkit-playsinline
+                 preload="auto" aria-hidden="true"
                  poster="assets/images/IMG_0487.JPG">
-            <source src="assets/images/KATOSORA.mp4" type="video/mp4">
+            <source src="/assets/images/KATOSORA.mp4" type="video/mp4">
           </video>
           <!-- Fallback image shown while video loads or if video is unavailable -->
           <img class="hero-img" src="assets/images/IMG_0487.JPG" alt="" fetchpriority="high">
