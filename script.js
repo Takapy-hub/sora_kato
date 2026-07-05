@@ -685,11 +685,16 @@ if (heroVideo) {
   heroVideo.muted        = true;
   heroVideo.defaultMuted = true;
 
-  const tryPlay = () => heroVideo.play().catch(() => { /* blocked — poster shows */ });
+  const tryPlay = () => heroVideo.play().catch(() => {});
 
-  if (heroVideo.readyState >= 2) {   /* HAVE_CURRENT_DATA: enough to play */
-    tryPlay();
-  } else {
-    heroVideo.addEventListener("loadeddata", tryPlay, { once: true });
-  }
+  // Call play() immediately — iOS Safari starts loading and plays when ready.
+  // Do NOT wait for loadeddata: iOS ignores preload="auto" and the event never fires.
+  tryPlay();
+
+  // Belt-and-suspenders: also try on these events in case play() resolves before load
+  heroVideo.addEventListener("canplay",        tryPlay, { once: true });
+  heroVideo.addEventListener("loadedmetadata", tryPlay, { once: true });
+
+  // Last resort: first user touch triggers play if Low Power Mode blocked autoplay
+  document.addEventListener("touchstart", tryPlay, { once: true, passive: true });
 }
