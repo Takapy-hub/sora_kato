@@ -1,95 +1,677 @@
-// 仮サイト用の最小限の動き。内容・導線は本人確認後に調整予定です。
-document.documentElement.classList.add("js");
+/* ================================================================
+   SORA — Interactive Globe + Site Interactions
+   ================================================================ */
 
-const header = document.querySelector("[data-header]");
-const menuButton = document.querySelector("[data-menu-button]");
-const navLinks = document.querySelectorAll(".site-nav a");
-const sections = document.querySelectorAll("main section[id]");
-const revealItems = document.querySelectorAll(".reveal");
-const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+"use strict";
 
-function setHeaderState() {
-  header.classList.toggle("is-scrolled", window.scrollY > 16);
+/* ── Language ──────────────────────────────────────────────────── */
+const html = document.documentElement;
+let currentLang = html.getAttribute("data-lang") || "ja";
+
+const langToggleBtn = document.querySelector("[data-lang-toggle]");
+if (langToggleBtn) {
+  langToggleBtn.addEventListener("click", () => {
+    currentLang = currentLang === "ja" ? "en" : "ja";
+    html.setAttribute("data-lang", currentLang);
+    html.setAttribute("lang", currentLang);
+    langToggleBtn.textContent = currentLang === "ja" ? "EN" : "JP";
+    updateSelectOptions();
+    refreshGlobePopup();
+  });
 }
 
+html.classList.add("js");
+
+/* ── Header ────────────────────────────────────────────────────── */
+const header      = document.querySelector("[data-header]");
+const menuButton  = document.querySelector("[data-menu-button]");
+const navLinks    = document.querySelectorAll(".site-nav a");
+const allSections = document.querySelectorAll("main section[id]");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+window.addEventListener("scroll", () => {
+  header.classList.toggle("is-scrolled", window.scrollY > 20);
+}, { passive: true });
+header.classList.toggle("is-scrolled", window.scrollY > 20);
+
 function closeMenu() {
-  document.body.classList.remove("nav-open");
   header.classList.remove("is-open");
+  document.body.classList.remove("nav-open");
   menuButton.setAttribute("aria-expanded", "false");
   menuButton.setAttribute("aria-label", "Open navigation");
 }
 
-function toggleMenu() {
-  const willOpen = !header.classList.contains("is-open");
+menuButton.addEventListener("click", () => {
+  const open = !header.classList.contains("is-open");
+  header.classList.toggle("is-open", open);
+  document.body.classList.toggle("nav-open", open);
+  menuButton.setAttribute("aria-expanded", String(open));
+  menuButton.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+});
 
-  document.body.classList.toggle("nav-open", willOpen);
-  header.classList.toggle("is-open", willOpen);
-  menuButton.setAttribute("aria-expanded", String(willOpen));
-  menuButton.setAttribute("aria-label", willOpen ? "Close navigation" : "Open navigation");
-}
-
-function scrollToSection(event) {
-  const link = event.currentTarget;
-  const targetId = link.getAttribute("href");
-
-  if (!targetId || !targetId.startsWith("#")) return;
-
-  const target = document.querySelector(targetId);
-  if (!target) return;
-
-  event.preventDefault();
-  closeMenu();
-
-  target.scrollIntoView({
-    behavior: reducedMotion ? "auto" : "smooth",
-    block: "start"
+navLinks.forEach(link => {
+  link.addEventListener("click", e => {
+    const href = link.getAttribute("href");
+    if (!href?.startsWith("#")) return;
+    const target = document.querySelector(href);
+    if (!target) return;
+    e.preventDefault();
+    closeMenu();
+    target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    history.replaceState(null, "", href);
   });
+});
 
-  history.replaceState(null, "", targetId);
-}
-
-function markActiveLink(id) {
-  navLinks.forEach((link) => {
-    link.classList.toggle("is-active", link.getAttribute("href") === `#${id}`);
-  });
-}
-
-window.addEventListener("scroll", setHeaderState, { passive: true });
-menuButton.addEventListener("click", toggleMenu);
-navLinks.forEach((link) => link.addEventListener("click", scrollToSection));
-setHeaderState();
-
+/* Active nav link via IntersectionObserver */
 if ("IntersectionObserver" in window) {
-  const revealObserver = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add("is-visible");
-        observer.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.16 }
-  );
-
-  revealItems.forEach((item) => revealObserver.observe(item));
-
-  const sectionObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) markActiveLink(entry.target.id);
-      });
-    },
-    {
-      rootMargin: "-35% 0px -55% 0px",
-      threshold: 0
-    }
-  );
-
-  sections.forEach((section) => sectionObserver.observe(section));
-} else {
-  revealItems.forEach((item) => item.classList.add("is-visible"));
+  const sectionObs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        navLinks.forEach(l =>
+          l.classList.toggle("is-active", l.getAttribute("href") === `#${entry.target.id}`)
+        );
+      }
+    });
+  }, { rootMargin: "-35% 0px -55% 0px" });
+  allSections.forEach(s => sectionObs.observe(s));
 }
 
-if (reducedMotion) {
-  revealItems.forEach((item) => item.classList.add("is-visible"));
+/* ── Reveal on scroll ──────────────────────────────────────────── */
+if ("IntersectionObserver" in window && !reducedMotion) {
+  const revealObs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      revealObs.unobserve(entry.target);
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+} else {
+  document.querySelectorAll(".reveal").forEach(el => el.classList.add("is-visible"));
+}
+
+/* ── Service card → pre-select form dropdown ───────────────────── */
+document.querySelectorAll("[data-service]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const select = document.getElementById("f-service");
+    if (select) select.value = btn.dataset.service;
+  });
+});
+
+/* ── Contact form ──────────────────────────────────────────────── */
+const SELECT_OPTIONS = [
+  { value: "",               ja: "-- 選択してください --",                  en: "-- Select a service --" },
+  { value: "performance",   ja: "よさこい・参加型パフォーマンス出演",        en: "Yosakoi Dance & Interactive Performance" },
+  { value: "workshop",      ja: "日本文化・ソーランワークショップ",           en: "Japanese Culture & Soran Workshop" },
+  { value: "omatsuri-talk", ja: "OMATSURI TALK",                          en: "OMATSURI TALK" },
+  { value: "other",         ja: "その他",                                   en: "Other / General Inquiry" },
+];
+
+function updateSelectOptions() {
+  const select = document.getElementById("f-service");
+  if (!select) return;
+  const saved = select.value;
+  select.innerHTML = "";
+  SELECT_OPTIONS.forEach(opt => {
+    const el = document.createElement("option");
+    el.value = opt.value;
+    el.textContent = opt[currentLang];
+    select.appendChild(el);
+  });
+  select.value = saved;
+}
+updateSelectOptions();
+
+const contactForm = document.getElementById("contact-form");
+const formSuccess = document.getElementById("form-success");
+
+if (contactForm) {
+  contactForm.addEventListener("submit", e => {
+    e.preventDefault();
+    let valid = true;
+    ["f-name", "f-email", "f-service", "f-message"].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const empty = !el.value.trim();
+      el.classList.toggle("error", empty);
+      if (empty) valid = false;
+    });
+    if (!valid) return;
+
+    /*
+     * TODO: Wire up a real form backend here.
+     * Option A — Formspree: add action="https://formspree.io/f/XXXXXXXX" method="POST" to <form>
+     * Option B — Netlify Forms: add name="contact" data-netlify="true" to <form>
+     * Currently shows success UI immediately (demo mode).
+     */
+    const btn = contactForm.querySelector("[type='submit']");
+    btn.disabled = true;
+    setTimeout(() => {
+      contactForm.classList.add("hidden");
+      formSuccess.classList.remove("hidden");
+    }, 500);
+  });
+
+  contactForm.querySelectorAll("input,select,textarea").forEach(el => {
+    el.addEventListener("input", () => el.classList.remove("error"));
+  });
+}
+
+/* ================================================================
+   INTERACTIVE GLOBE
+   Canvas 2D orthographic projection — no external libraries
+   ================================================================ */
+
+const GLOBE_LOCATIONS = [
+  {
+    id:        "japan",
+    shortName: "JAPAN",
+    lat: 35.0, lon: 137.0,
+    name:  { ja: "日本",                        en: "Japan" },
+    event: { ja: "よさこい活動",                 en: "Yosakoi Activities" },
+    date:  { ja: "約10年間",                     en: "Past 10 years" },
+    desc:  {
+      ja: "約10年間にわたり、よさこいの踊り手、チーム代表、作品制作、イベント運営として日本各地の祭りや大会に参加してきた。",
+      en: "Over 10 years of Yosakoi involvement in Japan — dancer, team leader, choreographer, and event organizer across festivals nationwide."
+    },
+    photo: "assets/images/IMG_1097.JPG"
+  },
+  {
+    id:        "latrobe",
+    shortName: "LATROBE",
+    lat: -41.25, lon: 146.41,
+    name:  { ja: "ラトローブ、タスマニア",        en: "Latrobe, Tasmania" },
+    event: { ja: "Japanese ARAWA Festival",      en: "Japanese ARAWA Festival" },
+    date:  { ja: "2026年2月",                    en: "February 2026" },
+    desc:  {
+      ja: "よさこい・和太鼓・書道・折り紙・日本食などを通じて地域の人々が日本文化を体験できる場をつくった。企画から行政調整・運営・出演まですべてを担当。",
+      en: "Created a community Japanese culture festival — planning, government liaison, performer coordination, and performance. Yosakoi, Taiko, calligraphy, origami, and Japanese food."
+    },
+    photo: "assets/images/9bbffecd-32ba-46a4-bfd1-7b8904723f1f.JPG"
+  },
+  {
+    id:        "cairns",
+    shortName: "CAIRNS",
+    lat: -16.92, lon: 145.77,
+    name:  { ja: "ケアンズ、クイーンズランド",     en: "Cairns, Queensland" },
+    event: { ja: "WAありがとうフェスティバル",      en: "WA Arigatou Festival" },
+    date:  { ja: "2026年5月",                    en: "May 2026" },
+    desc:  {
+      ja: "初めて観客を巻き込む参加型パフォーマンスを本格実施。年齢・国籍を越えてみんなで踊る景色に感動し、現在の活動の原点となった。",
+      en: "First full interactive performance — inviting strangers to dance together. The sight of people of all ages and nationalities moving as one became the origin of everything I do now."
+    },
+    photo: "assets/images/IMG_0480.JPG"
+  },
+  {
+    id:        "launceston",
+    shortName: "LAUNCESTON",
+    lat: -41.43, lon: 147.14,
+    name:  { ja: "ローンセストン、タスマニア",      en: "Launceston, Tasmania" },
+    event: { ja: "World Street Eats",            en: "World Street Eats" },
+    date:  { ja: "2026年6月",                    en: "June 2026" },
+    desc:  {
+      ja: "ケアンズの経験を活かし、観客参加型のソーラン節パフォーマンスを実施。子どもたちも輪の中に入り、会場全体で踊った。",
+      en: "Built on the Cairns experience with a full interactive Soran Bushi performance. Children and adults danced together on the Launceston streets."
+    },
+    photo: "assets/images/IMG_1090.JPG"
+  }
+];
+
+/* ── Globe class ──────────────────────────────────────────────── */
+class Globe {
+  constructor(canvas) {
+    this.canvas    = canvas;
+    this.ctx       = canvas.getContext("2d");
+    this.locations = GLOBE_LOCATIONS;
+
+    /* Initial orientation: rotY places Australia/Pacific facing the viewer.
+       lon 133° (Australia centre) → rotY = −133° in radians = −2.32 */
+    this.rotY = -2.32;
+    this.rotX = -0.2;
+
+    this.radius = 0;
+    this.cx = 0;
+    this.cy = 0;
+    this.size = 0;
+
+    this.dragging   = false;
+    this._didDrag   = false;   /* distinguish click from drag */
+    this.lastX = 0;
+    this.lastY = 0;
+    this.touchStartX = 0;
+    this.touchStartY = 0;
+
+    this.autoSpin  = true;
+    this.spinSpeed = 0.003;
+    this.frame     = 0;
+    this.activeId  = null;
+
+    this.landPolygons = null;  /* populated after async fetch */
+
+    this._resize();
+    this._bindEvents();
+    this._tick();
+    this._loadLand();
+  }
+
+  /* ── Geometry helpers ── */
+  _latLon(lat, lon) {
+    const phi = lat * Math.PI / 180;
+    const lam = lon * Math.PI / 180;
+    return {
+      x: Math.cos(phi) * Math.sin(lam),
+      y: Math.sin(phi),
+      z: Math.cos(phi) * Math.cos(lam)
+    };
+  }
+
+  _rotate(p) {
+    const cy = Math.cos(this.rotY), sy = Math.sin(this.rotY);
+    const x1 =  p.x * cy + p.z * sy;
+    const z1 = -p.x * sy + p.z * cy;
+    const cx = Math.cos(this.rotX), sx = Math.sin(this.rotX);
+    const y2 =  p.y * cx - z1 * sx;
+    const z2 =  p.y * sx + z1 * cx;
+    return { x: x1, y: y2, z: z2 };
+  }
+
+  _project(p) {
+    return {
+      x: this.cx + p.x * this.radius,
+      y: this.cy - p.y * this.radius,
+      visible: p.z > -0.05
+    };
+  }
+
+  /* ── Resize ── */
+  _resize() {
+    const wrap = this.canvas.parentElement;
+    const size = Math.min(wrap.clientWidth || 400, 520);
+    const dpr  = Math.min(window.devicePixelRatio || 1, 2);
+
+    this.size = size;
+    this.canvas.width  = size * dpr;
+    this.canvas.height = size * dpr;
+    this.canvas.style.width  = size + "px";
+    this.canvas.style.height = size + "px";
+
+    /* Reset context after changing canvas dimensions */
+    this.ctx = this.canvas.getContext("2d");
+    this.ctx.scale(dpr, dpr);
+
+    this.radius = size * 0.40;
+    this.cx     = size / 2;
+    this.cy     = size / 2;
+  }
+
+  /* ── Land data: fetch Natural Earth 110m from CDN, decode TopoJSON ── */
+  async _loadLand() {
+    try {
+      const res  = await fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/land-110m.json");
+      const topo = await res.json();
+      this.landPolygons = this._decodeTopo(topo, "land");
+    } catch (_) {
+      this.landPolygons = [];
+    }
+  }
+
+  _decodeTopo(topo, objectName) {
+    const obj  = topo.objects[objectName];
+    const t    = topo.transform;
+
+    /* Decode delta-encoded integer arcs → [lon, lat] in degrees */
+    const arcs = topo.arcs.map(arc => {
+      let x = 0, y = 0;
+      return arc.map(([dx, dy]) => {
+        x += dx; y += dy;
+        return [x * t.scale[0] + t.translate[0], y * t.scale[1] + t.translate[1]];
+      });
+    });
+
+    const extractRing = indices => {
+      const coords = [];
+      indices.forEach(i => {
+        const src = i < 0 ? arcs[~i].slice().reverse() : arcs[i];
+        coords.push(...src);
+      });
+      return coords;
+    };
+
+    const polygons = [];
+    (obj.geometries || [obj]).forEach(g => {
+      if (!g.arcs) return;
+      if (g.type === "Polygon") {
+        polygons.push(extractRing(g.arcs[0]));
+      } else if (g.type === "MultiPolygon") {
+        g.arcs.forEach(rings => polygons.push(extractRing(rings[0])));
+      }
+    });
+    return polygons;
+  }
+
+  /* ── Land rendering ── */
+  _drawLand() {
+    const { ctx, cx, cy, radius, landPolygons } = this;
+    if (!landPolygons || !landPolygons.length) return;
+
+    const jumpThreshold = radius * 0.45;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.clip();
+
+    /* Stroke all coastlines — visible segments only, no fill (avoids all artifacts) */
+    ctx.strokeStyle = "rgba(150,220,150,0.8)";
+    ctx.lineWidth   = 0.9;
+    ctx.beginPath();
+    landPolygons.forEach(poly => {
+      let penDown = false, prevX = 0, prevY = 0;
+      for (let i = 0; i < poly.length; i++) {
+        const r = this._rotate(this._latLon(poly[i][1], poly[i][0]));
+        if (r.z < 0) { penDown = false; continue; }
+        const p = this._project(r);
+        if (!penDown || Math.hypot(p.x - prevX, p.y - prevY) > jumpThreshold) {
+          ctx.moveTo(p.x, p.y);
+          penDown = true;
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+        prevX = p.x; prevY = p.y;
+      }
+    });
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  /* ── Draw ── */
+  _draw() {
+    const { ctx, cx, cy, radius, size } = this;
+    ctx.clearRect(0, 0, size, size);
+
+    /* Sphere — light source upper-left, bright against dark navy background */
+    const grad = ctx.createRadialGradient(cx - radius * 0.3, cy - radius * 0.3, 0, cx, cy, radius);
+    grad.addColorStop(0,    "#4d9fdf");
+    grad.addColorStop(0.35, "#1e68bc");
+    grad.addColorStop(0.7,  "#0d3f7a");
+    grad.addColorStop(1,    "#061428");
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    this._drawLand();
+    this._drawGrid();
+    this._drawMarkers();
+
+    /* Atmosphere glow — stronger ring so sphere stands out from background */
+    const atmo = ctx.createRadialGradient(cx, cy, radius * 0.85, cx, cy, radius * 1.2);
+    atmo.addColorStop(0,   "rgba(80,160,255,0)");
+    atmo.addColorStop(0.7, "rgba(80,160,255,0.12)");
+    atmo.addColorStop(1,   "rgba(120,190,255,0.28)");
+    ctx.beginPath();
+    ctx.arc(cx, cy, radius * 1.13, 0, Math.PI * 2);
+    ctx.fillStyle = atmo;
+    ctx.fill();
+  }
+
+  _drawGrid() {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = "rgba(140,200,255,0.22)";
+    ctx.lineWidth = 0.5;
+
+    /* Latitude lines */
+    [-60, -30, 0, 30, 60].forEach(lat => {
+      let first = true;
+      ctx.beginPath();
+      for (let lon = -180; lon <= 180; lon += 4) {
+        const r = this._rotate(this._latLon(lat, lon));
+        const p = this._project(r);
+        if (!p.visible) { first = true; continue; }
+        first ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+        first = false;
+      }
+      ctx.stroke();
+    });
+
+    /* Longitude lines */
+    for (let lon = -180; lon < 180; lon += 30) {
+      let first = true;
+      ctx.beginPath();
+      for (let lat = -85; lat <= 85; lat += 4) {
+        const r = this._rotate(this._latLon(lat, lon));
+        const p = this._project(r);
+        if (!p.visible) { first = true; continue; }
+        first ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+        first = false;
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  _drawMarkers() {
+    const ctx   = this.ctx;
+    const pulse = 0.5 + 0.5 * Math.sin(this.frame * 0.05);
+
+    this.locations.forEach(loc => {
+      const r = this._rotate(this._latLon(loc.lat, loc.lon));
+      const p = this._project(r);
+      if (!p.visible) return;
+
+      const active = this.activeId === loc.id;
+      const dot    = active ? 10 : 7;
+
+      /* Outer glow */
+      const glowR = dot * (2.2 + pulse * (active ? 1.4 : 0.8));
+      const glow  = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
+      glow.addColorStop(0, "rgba(212,168,67,0.55)");
+      glow.addColorStop(1, "rgba(212,168,67,0)");
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
+      ctx.fillStyle = glow;
+      ctx.fill();
+
+      /* Ring */
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, dot * 1.9, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(212,168,67,${0.3 + pulse * 0.3})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      /* Core dot */
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, dot, 0, Math.PI * 2);
+      ctx.fillStyle = active ? "#f5c842" : "#d4a843";
+      ctx.fill();
+      ctx.strokeStyle = active ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.5)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      /* Label */
+      ctx.save();
+      ctx.textAlign    = "center";
+      ctx.font         = `bold ${active ? 11 : 10}px system-ui,sans-serif`;
+      ctx.fillStyle    = active ? "#f5c842" : "rgba(255,255,255,0.9)";
+      ctx.shadowColor  = "rgba(0,0,0,0.9)";
+      ctx.shadowBlur   = 5;
+      ctx.fillText(loc.shortName, p.x, p.y - dot - 7);
+      ctx.restore();
+    });
+  }
+
+  /* ── Animation loop ── */
+  _tick() {
+    if (this.autoSpin && !this.dragging) {
+      this.rotY += this.spinSpeed;
+    }
+    this.frame++;
+    this._draw();
+    requestAnimationFrame(() => this._tick());
+  }
+
+  /* ── Hit test: returns location if click is within HIT_R pixels of a marker ── */
+  _hitTest(x, y) {
+    const HIT_R = 44;   /* generous hit area, especially important on mobile */
+    let best  = null;
+    let bestD = HIT_R;
+    this.locations.forEach(loc => {
+      const r = this._rotate(this._latLon(loc.lat, loc.lon));
+      const p = this._project(r);
+      if (!p.visible) return;
+      const d = Math.hypot(x - p.x, y - p.y);
+      if (d < bestD) { bestD = d; best = loc; }
+    });
+    return best;
+  }
+
+  /* Convert a mouse/touch clientX/Y into canvas CSS-pixel coordinates */
+  _toCanvasCoords(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    /* If canvas CSS size matches rect size scaleF = 1; handles CSS-scaled canvases */
+    const scaleF = this.size / rect.width;
+    return {
+      x: (clientX - rect.left) * scaleF,
+      y: (clientY - rect.top)  * scaleF
+    };
+  }
+
+  /* ── Event bindings ── */
+  _bindEvents() {
+    const c = this.canvas;
+
+    /* ── Mouse ── */
+    c.addEventListener("mousedown", e => {
+      this.dragging = true;
+      this._didDrag = false;
+      this.autoSpin = false;
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+    });
+
+    window.addEventListener("mousemove", e => {
+      if (!this.dragging) return;
+      const dx = e.clientX - this.lastX;
+      const dy = e.clientY - this.lastY;
+      if (Math.abs(dx) > 2 || Math.abs(dy) > 2) this._didDrag = true;
+      this.rotY += dx * 0.008;
+      this.rotX += dy * 0.008;
+      this.rotX  = Math.max(-1.3, Math.min(1.3, this.rotX));
+      this.lastX = e.clientX;
+      this.lastY = e.clientY;
+    });
+
+    window.addEventListener("mouseup", () => {
+      this.dragging = false;
+      clearTimeout(this._resumeTimer);
+      this._resumeTimer = setTimeout(() => { this.autoSpin = true; }, 3000);
+    });
+
+    c.addEventListener("click", e => {
+      /* Ignore if this was a drag (not a clean click) */
+      if (this._didDrag) { this._didDrag = false; return; }
+      const { x, y } = this._toCanvasCoords(e.clientX, e.clientY);
+      const loc = this._hitTest(x, y);
+      if (loc) {
+        this.activeId = loc.id;
+        showGlobePopup(loc);
+      }
+    });
+
+    /* ── Touch ── */
+    c.addEventListener("touchstart", e => {
+      this.dragging = true;
+      this.autoSpin = false;
+      this.touchStartX = e.touches[0].clientX;
+      this.touchStartY = e.touches[0].clientY;
+      this.lastX = this.touchStartX;
+      this.lastY = this.touchStartY;
+    }, { passive: true });
+
+    c.addEventListener("touchmove", e => {
+      if (!this.dragging) return;
+      const dx = e.touches[0].clientX - this.lastX;
+      const dy = e.touches[0].clientY - this.lastY;
+      this.rotY += dx * 0.01;
+      this.rotX += dy * 0.01;
+      this.rotX  = Math.max(-1.3, Math.min(1.3, this.rotX));
+      this.lastX = e.touches[0].clientX;
+      this.lastY = e.touches[0].clientY;
+    }, { passive: true });
+
+    c.addEventListener("touchend", e => {
+      this.dragging = false;
+      clearTimeout(this._resumeTimer);
+      this._resumeTimer = setTimeout(() => { this.autoSpin = true; }, 3000);
+
+      /* Only trigger popup if it was a tap (tiny movement), not a drag */
+      const t  = e.changedTouches[0];
+      const dx = t.clientX - this.touchStartX;
+      const dy = t.clientY - this.touchStartY;
+      if (Math.hypot(dx, dy) < 12) {
+        const { x, y } = this._toCanvasCoords(t.clientX, t.clientY);
+        const loc = this._hitTest(x, y);
+        if (loc) {
+          this.activeId = loc.id;
+          showGlobePopup(loc);
+        }
+      }
+    }, { passive: true });
+
+    /* ── Resize ── */
+    let resizeTimer;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => this._resize(), 120);
+    });
+  }
+}
+
+/* ── Globe popup helpers ──────────────────────────────────────── */
+let _activeGlobeLoc = null;
+
+function showGlobePopup(loc) {
+  _activeGlobeLoc = loc;
+  const popup = document.getElementById("globe-popup");
+  if (!popup) return;
+
+  document.getElementById("popup-photo").src  = loc.photo;
+  document.getElementById("popup-photo").alt  = loc.event[currentLang];
+  document.getElementById("popup-date").textContent  = loc.date[currentLang];
+  document.getElementById("popup-event").textContent = loc.event[currentLang];
+  document.getElementById("popup-place").textContent = loc.name[currentLang];
+  document.getElementById("popup-desc").textContent  = loc.desc[currentLang];
+
+  popup.classList.remove("hidden");
+
+  /* On mobile: scroll popup into view */
+  if (window.innerWidth < 1080) {
+    setTimeout(() => popup.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
+  }
+}
+
+function refreshGlobePopup() {
+  if (_activeGlobeLoc) showGlobePopup(_activeGlobeLoc);
+}
+
+const popupClose = document.getElementById("popup-close");
+if (popupClose) {
+  popupClose.addEventListener("click", () => {
+    document.getElementById("globe-popup").classList.add("hidden");
+    _activeGlobeLoc = null;
+    if (window.globe) window.globe.activeId = null;
+  });
+}
+
+/* ── Init globe ───────────────────────────────────────────────── */
+const globeCanvas = document.getElementById("globe-canvas");
+if (globeCanvas) {
+  /* Double RAF: first frame finishes layout, second frame is safe to read clientWidth */
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      window.globe = new Globe(globeCanvas);
+    });
+  });
 }

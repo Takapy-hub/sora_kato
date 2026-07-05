@@ -1,235 +1,612 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" data-lang="ja">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>SORA KATO | Dance beyond language. Creating WA around the world.</title>
-    <meta
-      name="description"
-      content="SORA KATO is a provisional personal activity site introducing Japanese culture, dance, festivals, workshops, and community exchange around the world."
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>SORA | 世界中に、祭りが生まれる瞬間を。</title>
+    <meta name="description" content="日本の祭りやよさこいを通して、国籍や言語を越えて人がつながる場所をつくる活動を紹介するSoraの個人サイト。パフォーマンス出演・ワークショップ・OMATSURI TALKのご依頼はこちらから。">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="SORA KATO | Dance beyond language.">
-    <meta
-      property="og:description"
-      content="踊りは言葉も距離も越える。日本文化と人の輪を、世界へ。"
-    >
-    <meta property="og:image" content="assets/images/hero-festival.png">
-    <meta property="og:locale" content="ja_JP">
-    <meta property="og:locale:alternate" content="en_US">
+    <meta property="og:title" content="SORA | Creating festivals that connect people around the world.">
+    <meta property="og:description" content="世界中に、祭りが生まれる瞬間を。Creating festivals that connect people around the world.">
+    <meta property="og:image" content="assets/images/IMG_0487.JPG">
     <meta name="twitter:card" content="summary_large_image">
     <link rel="stylesheet" href="style.css">
   </head>
   <body>
-    <!--
-      仮サイト / 内容は本人確認後に調整予定。
-      Instagram投稿文の大量転載ではなく、活動の方向性を要約・再構成した仮文言です。
-    -->
+
+    <!-- ===== HEADER ===== -->
     <header class="site-header" data-header>
-      <a class="brand" href="#hero" aria-label="SORA KATO home">
-        <span>SORA</span>
-        <span>KATO</span>
-      </a>
+      <a class="brand" href="#hero" aria-label="SORA — home">SORA</a>
+
       <nav class="site-nav" data-nav aria-label="Primary navigation">
         <a href="#about">About</a>
-        <a href="#story">Story</a>
-        <a href="#activities">Activities</a>
-        <a href="#event">Event</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#vision">Vision</a>
+        <a href="#globe"><span class="ja">活動地図</span><span class="en">Globe</span></a>
+        <a href="#happi"><span class="ja">法被</span><span class="en">Happi</span></a>
+        <a href="#services"><span class="ja">サービス</span><span class="en">Services</span></a>
+        <a href="#timeline"><span class="ja">実績</span><span class="en">Activities</span></a>
         <a href="#contact">Contact</a>
       </nav>
-      <button class="menu-button" type="button" data-menu-button aria-label="Open navigation" aria-expanded="false">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+
+      <div class="header-right">
+        <button class="lang-toggle" data-lang-toggle aria-label="Switch language">EN</button>
+        <button class="menu-button" type="button" data-menu-button aria-label="Open navigation" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
     </header>
 
     <main>
-      <section class="hero" id="hero" aria-label="SORA KATO">
+
+      <!-- ===== HERO ===== -->
+      <section class="hero" id="hero" aria-label="SORA — Creating festivals around the world">
         <div class="hero-media" aria-hidden="true">
-          <!-- HERO IMAGE: 本人写真またはイベント動画に差し替え予定。推奨: 横長 16:9 / 2000px 幅以上。 -->
-          <img src="assets/images/hero-festival.png" alt="">
+          <!-- Hero video. Poster shows instantly; video plays over it once loaded. -->
+          <video class="hero-video" autoplay muted loop playsinline
+                 poster="assets/images/IMG_0487.JPG">
+            <source src="assets/images/KATOSORA.mp4" type="video/mp4">
+          </video>
+          <!-- Fallback image shown while video loads or if video is unavailable -->
+          <img class="hero-img" src="assets/images/IMG_0487.JPG" alt="" fetchpriority="high">
         </div>
         <div class="hero-shade" aria-hidden="true"></div>
+
         <div class="hero-inner reveal">
-          <p class="eyebrow">Japanese Culture / Dance / Community</p>
-          <h1>SORA KATO</h1>
-          <p class="hero-copy">Dance beyond language.<br>Creating <span>“WA”</span> around the world.</p>
-          <p class="hero-sub" lang="ja">踊りは言葉も距離も越える。<br>日本文化と人の輪を、世界へ。</p>
-          <p class="hero-sub" lang="en">A provisional site for sharing culture, movement, and community across borders.</p>
-          <a class="button button-primary" href="https://www.instagram.com/kato.soora/" target="_blank" rel="noopener">Instagram</a>
+          <p class="eyebrow">Yosakoi · Festival · Japanese Culture</p>
+
+          <h1>
+            <span class="ja">世界中に、<br>祭りが生まれる瞬間を。</span>
+            <span class="en">Creating festivals<br>that connect people<br>around the world.</span>
+          </h1>
+
+          <p class="hero-sub">
+            <span class="ja">僕は、日本の祭りやよさこいを通して、<br>国籍や言語を越えて人がつながる場所をつくっています。</span>
+            <span class="en">I create spaces where people connect beyond nationality<br>and language, through Japanese festivals and Yosakoi dance.</span>
+          </p>
+
+          <div class="hero-buttons">
+            <a href="#globe" class="btn btn-gold">
+              <span class="ja">活動を見る</span>
+              <span class="en">Explore Activities</span>
+            </a>
+            <a href="#contact" class="btn btn-outline-white">
+              <span class="ja">出演・ワークショップを依頼する</span>
+              <span class="en">Book a Performance</span>
+            </a>
+          </div>
         </div>
+
+        <a href="#about" class="scroll-hint" aria-label="Scroll down">
+          <span class="scroll-arrow"></span>
+        </a>
       </section>
 
+      <!-- ===== ABOUT ===== -->
       <section class="section section-paper" id="about">
-        <div class="section-inner split">
-          <div class="section-heading reveal">
-            <p class="section-kicker">About</p>
-            <h2>Connecting people through dance and Japanese culture.</h2>
-          </div>
-          <div class="section-copy reveal">
-            <p lang="ja">
-              SORA KATOは、日本文化や踊りをきっかけに、人と人が自然につながる場をつくる活動をしています。
-              海外で暮らす人、旅の途中で出会う人、地域のコミュニティにいる人たちが、言葉を越えて同じ時間を楽しめるように。
-              その想いを、フェスティバル、ワークショップ、パフォーマンスなどの形で少しずつ育てています。
-            </p>
-            <p lang="en">
-              SORA KATO shares Japanese culture and dance as a doorway for people to meet, move, and feel connected.
-              This draft site introduces activities such as festivals, workshops, performances, and community moments that may continue to grow through conversations with the people involved.
-            </p>
-          </div>
-        </div>
-      </section>
+        <div class="section-inner about-layout">
 
-      <section class="section section-white" id="story">
-        <div class="section-inner story-layout">
-          <div class="story-quote reveal">
-            <p lang="ja">夢は言葉にすると動き出す。</p>
-            <p lang="en">Dreams begin to move when you put them into words.</p>
+          <div class="about-photo reveal">
+            <img src="assets/images/IMG_1100.JPG" alt="Sora — Yosakoi dancer, festival creator">
           </div>
-          <div class="section-copy reveal">
-            <p lang="ja">
-              はじまりは、心の中にあった小さな願いでした。日本の踊りや文化を通して、海外の街にもあたたかな「和」の時間をつくりたい。
-              その願いを誰かに話し、仲間が集まり、場所が見つかり、ひとつのイベントが形になっていく。
-              ここでは、その過程も含めて活動のストーリーとして残していきます。
-            </p>
-            <p lang="en">
-              It began as a quiet wish: to create moments of “WA” in places beyond Japan through dance, culture, and shared experience.
-              When that wish was spoken aloud, people started to gather, ideas found shape, and small steps became a living event.
-              This site will keep collecting that story as it grows.
-            </p>
-          </div>
-        </div>
-      </section>
 
-      <section class="section section-green" id="activities">
-        <div class="section-inner">
-          <div class="section-heading section-heading-wide reveal">
-            <p class="section-kicker">Activities</p>
-            <h2>Small moments that become a wider circle.</h2>
-          </div>
-          <div class="activity-grid">
-            <article class="activity-card reveal">
-              <span class="activity-number">01</span>
-              <h3>Festival</h3>
-              <p lang="ja">地域の人が集まり、日本文化を体験できるフェスティバルづくり。</p>
-              <p lang="en">Community festivals where Japanese culture can be shared in an open, joyful way.</p>
-            </article>
-            <article class="activity-card reveal">
-              <span class="activity-number">02</span>
-              <h3>Dance Workshop</h3>
-              <p lang="ja">踊りを通じて、年齢や言葉に関係なく参加できる学びの時間。</p>
-              <p lang="en">Movement sessions designed for people to learn, try, and connect beyond language.</p>
-            </article>
-            <article class="activity-card reveal">
-              <span class="activity-number">03</span>
-              <h3>Performance</h3>
-              <p lang="ja">日本の美しさやリズムを、自然体で届けるパフォーマンス。</p>
-              <p lang="en">Performances that share rhythm, atmosphere, and cultural feeling with a gentle presence.</p>
-            </article>
-            <article class="activity-card reveal">
-              <span class="activity-number">04</span>
-              <h3>Community</h3>
-              <p lang="ja">イベント後も続く、人の輪と会話が生まれるコミュニティづくり。</p>
-              <p lang="en">A growing circle of people, conversations, and future possibilities after each gathering.</p>
-            </article>
-          </div>
-        </div>
-      </section>
+          <div class="about-text">
+            <p class="section-kicker">About Sora</p>
 
-      <section class="section section-event" id="event">
-        <div class="section-inner event-layout">
-          <div class="event-image reveal">
-            <!-- FEATURED EVENT IMAGE: Japanese ARAWA Festival in Latrobe の実写真に差し替え予定。 -->
-            <img src="assets/images/gallery-festival.png" alt="Warm outdoor festival scene placeholder">
-          </div>
-          <div class="event-copy reveal">
-            <p class="section-kicker">Featured Event</p>
-            <h2>Japanese ARAWA Festival in Latrobe</h2>
-            <p lang="en">
-              Japanese ARAWA Festival in Latrobe was successfully held.
-              The moment I saw everyone smiling, I truly felt, from the bottom of my heart, I’m so glad we did this.
-              Dreams begin to move when you put them into words.
-            </p>
-            <p lang="ja">
-              Japanese ARAWA Festival in Latrobe は、無事に開催されました。
-              みんなが笑顔になっている瞬間を見たとき、心の底から「やってよかった」と感じました。
-              夢は言葉にすると動き出す。
-            </p>
-          </div>
-        </div>
-      </section>
+            <h2 class="reveal">
+              <span class="ja">こんにちは、Soraです。</span>
+              <span class="en">Hi, I'm Sora.</span>
+            </h2>
 
-      <section class="section section-paper" id="gallery">
-        <div class="section-inner">
-          <div class="section-heading section-heading-wide reveal">
-            <p class="section-kicker">Gallery</p>
-            <h2>Scenes to be replaced with real memories.</h2>
-          </div>
-          <div class="gallery-grid">
-            <!-- GALLERY IMAGE 01: ワークショップ写真に差し替え予定。 -->
-            <figure class="gallery-item reveal">
-              <img src="assets/images/gallery-workshop.png" alt="Dance workshop placeholder image">
-              <figcaption>Workshop</figcaption>
-            </figure>
-            <!-- GALLERY IMAGE 02: フェスティバル全景写真に差し替え予定。 -->
-            <figure class="gallery-item reveal">
-              <img src="assets/images/gallery-festival.png" alt="Festival placeholder image">
-              <figcaption>Festival</figcaption>
-            </figure>
-            <!-- GALLERY IMAGE 03: パフォーマンス写真に差し替え予定。 -->
-            <figure class="gallery-item reveal">
-              <img src="assets/images/gallery-performance.png" alt="Performance placeholder image">
-              <figcaption>Performance</figcaption>
-            </figure>
-            <!-- GALLERY IMAGE 04: コミュニティ交流写真に差し替え予定。 -->
-            <figure class="gallery-item reveal">
-              <img src="assets/images/gallery-community.png" alt="Community placeholder image">
-              <figcaption>Community</figcaption>
-            </figure>
-            <!-- GALLERY IMAGE 05: 練習風景や準備風景の写真に差し替え予定。 -->
-            <figure class="gallery-item reveal">
-              <img src="assets/images/gallery-practice.png" alt="Practice placeholder image">
-              <figcaption>Practice</figcaption>
-            </figure>
-            <!-- GALLERY IMAGE 06: 夢や今後の活動を象徴する写真に差し替え予定。 -->
-            <figure class="gallery-item reveal">
-              <img src="assets/images/gallery-vision.png" alt="Vision placeholder image">
-              <figcaption>Vision</figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
+            <div class="about-body reveal">
+              <p>
+                <span class="ja">僕は、日本の祭りやよさこいを通して、世界中の人がつながる場所をつくっています。</span>
+                <span class="en">I create spaces where people connect around the world through Japanese festivals and Yosakoi dance.</span>
+              </p>
+              <p>
+                <span class="ja">日本では約10年間よさこいに関わり、踊り手だけでなく、チーム代表、作品制作、イベント運営などを経験してきました。</span>
+                <span class="en">I've been involved with Yosakoi for about 10 years in Japan — as a dancer, team leader, choreographer, and event organizer.</span>
+              </p>
+              <p>
+                <span class="ja">現在はオーストラリアを拠点に、各地のフェスティバルへの出演、日本文化イベントの企画、参加型パフォーマンス、ワークショップ、オンライン交流などを行っています。</span>
+                <span class="en">Now based in Australia, I perform at festivals, organize Japanese culture events, run interactive performances, workshops, and online exchange sessions.</span>
+              </p>
+              <p class="about-mission">
+                <span class="ja">僕が目指しているのは、日本文化を一方的に見せることではありません。そこにいる人たちと一緒に踊り、一緒に笑い、その場所にいる全員で祭りをつくることです。</span>
+                <span class="en">My goal is not to show Japanese culture one-sidedly. It's to dance together, laugh together, and create a festival with everyone in the room.</span>
+              </p>
+            </div>
 
-      <section class="vision" id="vision" aria-label="Vision statement">
-        <div class="vision-inner reveal">
-          <p lang="ja">夢は言葉にすると動き出す。</p>
-          <p lang="en">Dreams begin to move when you put them into words.</p>
-        </div>
-      </section>
-
-      <section class="section section-white" id="contact">
-        <div class="section-inner contact-layout">
-          <div class="section-heading reveal">
-            <p class="section-kicker">Contact</p>
-            <h2>For collaboration, events, and workshops.</h2>
-          </div>
-          <div class="contact-actions reveal">
-            <p lang="ja">活動の相談、イベント、ワークショップの問い合わせは、まずInstagramからご連絡ください。</p>
-            <p lang="en">Please reach out through Instagram for collaboration, events, and workshop conversations.</p>
-            <div class="button-row">
-              <a class="button button-primary" href="https://www.instagram.com/kato.soora/" target="_blank" rel="noopener">Instagram</a>
-              <a class="button button-secondary" href="https://www.instagram.com/kato.soora/" target="_blank" rel="noopener">Inquiry</a>
+            <div class="about-sns reveal">
+              <a href="https://www.instagram.com/kato.soora/" target="_blank" rel="noopener" class="sns-pill">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                </svg>
+                @kato.soora
+              </a>
             </div>
           </div>
+
         </div>
       </section>
+
+      <!-- ===== GLOBE ===== -->
+      <section class="section section-navy" id="globe">
+        <div class="section-inner">
+
+          <div class="section-heading section-heading-center reveal">
+            <p class="section-kicker kicker-gold">Where Festivals Happen</p>
+            <h2>
+              <span class="ja">世界各地で、祭りをつくっています。</span>
+              <span class="en">Creating festivals<br>around the world.</span>
+            </h2>
+            <p class="globe-hint">
+              <span class="ja">ドラッグして回転 · ピンをタップで詳細表示</span>
+              <span class="en">Drag to rotate · Tap a pin to see details</span>
+            </p>
+          </div>
+
+          <div class="globe-layout">
+            <div class="globe-canvas-wrap">
+              <canvas id="globe-canvas" aria-label="Interactive globe showing Sora's festival locations"></canvas>
+            </div>
+
+            <div class="globe-popup hidden" id="globe-popup" role="region" aria-label="Location detail">
+              <button class="popup-close" id="popup-close" aria-label="Close detail">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <line x1="2" y1="2" x2="14" y2="14"/><line x1="14" y1="2" x2="2" y2="14"/>
+                </svg>
+              </button>
+              <div class="popup-photo-wrap">
+                <img class="popup-photo" id="popup-photo" src="" alt="">
+              </div>
+              <div class="popup-body">
+                <p class="popup-date" id="popup-date"></p>
+                <h3 class="popup-event" id="popup-event"></h3>
+                <p class="popup-place" id="popup-place"></p>
+                <p class="popup-desc" id="popup-desc"></p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===== HAPPI ===== -->
+      <section class="section section-paper" id="happi">
+        <div class="section-inner happi-layout">
+
+          <div class="happi-image reveal">
+            <img src="assets/images/ChatGPT Image 2026年6月18日 23_19_20.png"
+                 alt="Sora's Happi coat — world map on the back, wave pattern on the front, with 祭 kanji"
+                 loading="lazy">
+          </div>
+
+          <div class="happi-text">
+            <p class="section-kicker">A Happi That Travels the World</p>
+
+            <h2 class="reveal">
+              <span class="ja">世界を旅する、法被。</span>
+              <span class="en">A Happi That<br>Travels the World.</span>
+            </h2>
+
+            <div class="happi-body reveal">
+              <p>
+                <span class="ja">この法被には、世界地図が描かれています。</span>
+                <span class="en">This happi coat carries a world map on its back.</span>
+              </p>
+              <p>
+                <span class="ja">僕はこの法被を着て世界各地を訪れ、現地の人たちとソーラン節を踊り、その場所で生まれた出会いを記録していきます。</span>
+                <span class="en">I wear it as I travel the world — dancing Soran Bushi with local people, recording every encounter made along the way.</span>
+              </p>
+              <p>
+                <span class="ja">この法被は、単なる衣装ではありません。日本から世界へ祭りを運び、世界で出会った人や場所を一つにつないでいく、プロジェクトの象徴です。</span>
+                <span class="en">This is more than a costume. It's the symbol of a project — carrying festivals from Japan to the world, connecting the people and places encountered along the way.</span>
+              </p>
+              <p class="happi-highlight">
+                <span class="ja">活動する場所が増えるたびに、地球儀にも新しい光が増えていきます。</span>
+                <span class="en">Each new place I visit, a new light appears on the globe above.</span>
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ===== SERVICES ===== -->
+      <section class="section section-white" id="services">
+        <div class="section-inner">
+
+          <div class="section-heading section-heading-center reveal">
+            <p class="section-kicker">What I Offer</p>
+            <h2>
+              <span class="ja">3つの活動・依頼方法</span>
+              <span class="en">3 Ways to Connect</span>
+            </h2>
+          </div>
+
+          <div class="services-grid">
+
+            <!-- 01 Performance -->
+            <article class="service-card reveal">
+              <div class="service-header">
+                <span class="service-number">01</span>
+                <svg class="service-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <circle cx="20" cy="20" r="18" fill="currentColor" opacity="0.08"/>
+                  <text x="20" y="27" font-size="20" text-anchor="middle">🎌</text>
+                </svg>
+              </div>
+              <h3>
+                <span class="ja">よさこい・参加型パフォーマンス</span>
+                <span class="en">Yosakoi Dance &amp;<br>Interactive Performance</span>
+              </h3>
+              <p class="service-tagline">
+                <span class="ja">見るだけで終わらない、参加型のパフォーマンス</span>
+                <span class="en">A performance where the audience becomes part of the festival</span>
+              </p>
+              <p class="service-body">
+                <span class="ja">祭り、フェスティバル、学校、地域イベントなどで、よさこい・ソーラン節のパフォーマンスを行います。観客に簡単な動きや掛け声を紹介し、会場全体を巻き込むインタラクティブな構成にも対応します。</span>
+                <span class="en">Yosakoi and Soran Bushi performances for festivals, schools, and community events — including interactive formats where the audience joins in the dance. No dance experience required.</span>
+              </p>
+              <ul class="service-list">
+                <li><span class="ja">よさこい・ソーラン節のステージ出演</span><span class="en">Yosakoi / Soran Bushi stage performance</span></li>
+                <li><span class="ja">観客参加型パフォーマンス</span><span class="en">Interactive audience participation</span></li>
+                <li><span class="ja">簡単な振り付け体験</span><span class="en">Short dance experience for the crowd</span></li>
+                <li><span class="ja">日本文化・祭り文化の紹介</span><span class="en">Introduction to Japanese festival culture</span></li>
+              </ul>
+              <a href="#contact" class="btn btn-vermillion" data-service="performance">
+                <span class="ja">出演を依頼する</span>
+                <span class="en">Book a Performance</span>
+              </a>
+            </article>
+
+            <!-- 02 Workshop -->
+            <article class="service-card reveal">
+              <div class="service-header">
+                <span class="service-number">02</span>
+                <svg class="service-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <circle cx="20" cy="20" r="18" fill="currentColor" opacity="0.08"/>
+                  <text x="20" y="27" font-size="20" text-anchor="middle">🥁</text>
+                </svg>
+              </div>
+              <h3>
+                <span class="ja">日本文化・ソーランワークショップ</span>
+                <span class="en">Japanese Culture &amp;<br>Soran Workshop</span>
+              </h3>
+              <p class="service-tagline">
+                <span class="ja">踊りながら、日本文化を体験する</span>
+                <span class="en">Experience Japanese culture through movement</span>
+              </p>
+              <p class="service-body">
+                <span class="ja">学校、地域団体、コミュニティイベントなどを対象に、ソーラン節や日本文化の体験型ワークショップを行います。振り付けを完璧に覚えることよりも、大きく体を動かし、声を出し、周りの人と一緒に参加することを大切にしています。</span>
+                <span class="en">Hands-on Soran Bushi and Japanese culture workshops for schools, community groups, and events. The focus is on moving freely, making noise together, and feeling the spirit of the festival — not perfecting choreography.</span>
+              </p>
+              <ul class="service-list">
+                <li><span class="ja">学校での日本文化体験</span><span class="en">School Japanese culture experience</span></li>
+                <li><span class="ja">地域団体・コミュニティワークショップ</span><span class="en">Community group workshops</span></li>
+                <li><span class="ja">家族参加型イベント</span><span class="en">Family-friendly events</span></li>
+                <li><span class="ja">多文化交流・企業研修</span><span class="en">Multicultural exchange programs</span></li>
+              </ul>
+              <a href="#contact" class="btn btn-vermillion" data-service="workshop">
+                <span class="ja">ワークショップを依頼する</span>
+                <span class="en">Book a Workshop</span>
+              </a>
+            </article>
+
+            <!-- 03 OMATSURI TALK -->
+            <article class="service-card service-card-featured reveal">
+              <div class="service-header">
+                <span class="service-number">03</span>
+                <svg class="service-icon" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                  <circle cx="20" cy="20" r="18" fill="currentColor" opacity="0.08"/>
+                  <text x="20" y="27" font-size="20" text-anchor="middle">🌍</text>
+                </svg>
+              </div>
+              <h3>OMATSURI TALK</h3>
+              <p class="service-tagline">
+                <span class="ja">世界中の人と、日本語と日本文化でつながる</span>
+                <span class="en">Connect with the world through Japanese language and culture</span>
+              </p>
+              <p class="service-body">
+                <span class="ja">OMATSURI TALKは、日本語や日本文化に興味を持つ人たちが、世界各地からオンラインで集まる少人数の交流セッションです。先生と生徒の関係ではなく、友達のように話し、新しい言葉、文化、人との出会いを楽しみます。日本語初心者でも参加できます。</span>
+                <span class="en">OMATSURI TALK is a small online exchange session for people interested in Japanese language and culture, gathering from around the world. Not a classroom — a festival of conversation, culture, and new connections. Beginners welcome.</span>
+              </p>
+              <p class="session-concept">Every session is a festival.</p>
+              <p class="countries-text">
+                <span class="ja">参加国：USA・Germany・Norway・Philippines・India・Indonesia・Nigeria ほか</span>
+                <span class="en">Past participants from: USA, Germany, Norway, Philippines, India, Indonesia, Nigeria, and more.</span>
+              </p>
+              <a href="#contact" class="btn btn-vermillion" data-service="omatsuri-talk">
+                <span class="ja">OMATSURI TALKに参加する</span>
+                <span class="en">Join OMATSURI TALK</span>
+              </a>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== TIMELINE ===== -->
+      <section class="section section-paper" id="timeline">
+        <div class="section-inner">
+
+          <div class="section-heading section-heading-center reveal">
+            <p class="section-kicker">Activity Record</p>
+            <h2>
+              <span class="ja">活動の記録</span>
+              <span class="en">Where It's Happened</span>
+            </h2>
+          </div>
+
+          <div class="timeline">
+
+            <!-- Feb 2026 — ARAWA -->
+            <article class="timeline-event reveal">
+              <div class="timeline-meta">
+                <div class="timeline-dot"></div>
+                <time class="timeline-date" datetime="2026-02">February 2026</time>
+                <p class="timeline-place">
+                  <span class="ja">タスマニア州ラトローブ</span>
+                  <span class="en">Latrobe, Tasmania, Australia</span>
+                </p>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-photos">
+                  <img src="assets/images/9bbffecd-32ba-46a4-bfd1-7b8904723f1f.JPG"
+                       alt="Japanese ARAWA Festival — Sora performing Yosakoi with Taiko drums in Latrobe"
+                       loading="lazy">
+                  <img src="assets/images/9626E4E1-C86C-473B-ADBD-3F1277ECAA982026-02-15_22-17-16_805.JPEG"
+                       alt="Japanese ARAWA Festival — group photo with all participants under a tree"
+                       loading="lazy">
+                </div>
+                <div class="timeline-text">
+                  <h3>Japanese ARAWA Festival</h3>
+                  <span class="timeline-role">
+                    <span class="ja">企画・運営・出演</span>
+                    <span class="en">Organizer · Performer</span>
+                  </span>
+                  <p>
+                    <span class="ja">2026年2月、オーストラリア・タスマニア州で「Japanese ARAWA Festival」を企画・開催しました。よさこい、和太鼓、書道、折り紙、日本食などを通して、地域の人たちが日本文化を見て、体験し、人とつながれる場所をつくりました。</span>
+                    <span class="en">In February 2026, I organized and led the Japanese ARAWA Festival in Latrobe, Tasmania. Through Yosakoi, Taiko, calligraphy, origami, and Japanese food, we created a space where locals could experience Japanese culture and connect with each other.</span>
+                  </p>
+                  <p>
+                    <span class="ja">イベントの企画から行政との調整、出演者との連携、広報、運営、出演まで、すべてを担当しました。</span>
+                    <span class="en">I handled everything — planning, local government coordination, performer management, promotion, operations, and performance.</span>
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <!-- May 2026 — Cairns -->
+            <article class="timeline-event reveal">
+              <div class="timeline-meta">
+                <div class="timeline-dot"></div>
+                <time class="timeline-date" datetime="2026-05">May 2026</time>
+                <p class="timeline-place">
+                  <span class="ja">クイーンズランド州ケアンズ</span>
+                  <span class="en">Cairns, Queensland, Australia</span>
+                </p>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-photos">
+                  <img src="assets/images/IMG_1135.JPG"
+                       alt="WA Arigatou Festival Cairns — large circle dance with crowd participation"
+                       loading="lazy">
+                  <img src="assets/images/IMG_1134.JPG"
+                       alt="WA Arigatou Festival Cairns — group photo with multicultural participants"
+                       loading="lazy">
+                </div>
+                <div class="timeline-text">
+                  <h3>
+                    <span class="ja">WAありがとうフェスティバル</span>
+                    <span class="en">WA Arigatou Festival</span>
+                  </h3>
+                  <span class="timeline-role">
+                    <span class="ja">出演</span>
+                    <span class="en">Performer</span>
+                  </span>
+                  <p>
+                    <span class="ja">2026年5月、ケアンズで日本人のワーキングホリデー参加者が主催するフェスティバルに出演しました。</span>
+                    <span class="en">In May 2026, I performed at a festival organized by Japanese working holiday participants in Cairns.</span>
+                  </p>
+                  <p>
+                    <span class="ja">このイベントで初めて、観客に声をかけ、一緒に踊ってもらう参加型パフォーマンスを本格的に実施しました。初めは見ていた人たちが少しずつ輪の中に入り、最後には年齢や国籍を越えて、みんなで同じ踊りを楽しんでいました。その光景が、現在の活動の大きな原点になっています。</span>
+                    <span class="en">For the first time, I went beyond solo performance — calling to the audience, inviting them to dance alongside me. One by one, observers stepped into the circle. By the end, people of all ages and nationalities were moving together. That moment became the origin of everything I do now.</span>
+                  </p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Jun 2026 — Launceston -->
+            <article class="timeline-event reveal">
+              <div class="timeline-meta">
+                <div class="timeline-dot"></div>
+                <time class="timeline-date" datetime="2026-06">June 2026</time>
+                <p class="timeline-place">
+                  <span class="ja">タスマニア州ローンセストン</span>
+                  <span class="en">Launceston, Tasmania, Australia</span>
+                </p>
+              </div>
+              <div class="timeline-content">
+                <div class="timeline-photos">
+                  <img src="assets/images/IMG_1104.JPG"
+                       alt="World Street Eats Launceston — Sora dancing with children joining in"
+                       loading="lazy">
+                  <img src="assets/images/IMG_1105.JPG"
+                       alt="World Street Eats Launceston — multicultural group photo with World Street Eats banner"
+                       loading="lazy">
+                </div>
+                <div class="timeline-text">
+                  <h3>World Street Eats</h3>
+                  <span class="timeline-role">
+                    <span class="ja">出演</span>
+                    <span class="en">Performer</span>
+                  </span>
+                  <p>
+                    <span class="ja">2026年6月、タスマニア州ローンセストンで開催された「World Street Eats」に出演しました。</span>
+                    <span class="en">In June 2026, I performed at World Street Eats in Launceston, Tasmania.</span>
+                  </p>
+                  <p>
+                    <span class="ja">ケアンズでの経験を生かし、ソーラン節のパフォーマンスだけでなく、観客に簡単な動きや掛け声を紹介し、会場にいる人たちと一緒に踊る時間をつくりました。</span>
+                    <span class="en">Drawing on my Cairns experience, I went beyond solo performance — teaching the audience simple movements and calls, creating a shared dance with everyone present.</span>
+                  </p>
+                </div>
+              </div>
+            </article>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== VISION BANNER ===== -->
+      <div class="vision-banner" aria-hidden="true">
+        <div class="vision-banner-inner">
+          <p class="ja">世界中に、祭りが生まれる瞬間を。</p>
+          <p class="en">Creating festivals that connect people around the world.</p>
+        </div>
+      </div>
+
+      <!-- ===== CONTACT ===== -->
+      <section class="section section-white" id="contact">
+        <div class="section-inner contact-layout">
+
+          <div class="contact-intro">
+            <p class="section-kicker">Get in Touch</p>
+            <h2 class="reveal">
+              <span class="ja">出演・ワークショップ・<br>参加のお問い合わせ</span>
+              <span class="en">Book a Performance,<br>Workshop, or Session</span>
+            </h2>
+            <p class="reveal">
+              <span class="ja">パフォーマンス出演、ワークショップ、OMATSURI TALKへの参加・依頼のご相談は、フォームよりご連絡ください。</span>
+              <span class="en">For performance bookings, workshop inquiries, or OMATSURI TALK participation, please use the form. I'll respond within 2–3 business days.</span>
+            </p>
+            <div class="contact-sns reveal">
+              <p class="sns-label">
+                <span class="ja">SNSでも活動を発信しています</span>
+                <span class="en">Follow for updates</span>
+              </p>
+              <div class="sns-row">
+                <a href="https://www.instagram.com/kato.soora/" target="_blank" rel="noopener" class="sns-pill">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+                  </svg>
+                  Instagram
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-form-wrap">
+            <!-- Replace action URL with your Formspree endpoint, e.g. https://formspree.io/f/XXXXXXXX -->
+            <form class="contact-form reveal" id="contact-form" novalidate>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="f-name">
+                    <span class="ja">お名前 <span class="required">*</span></span>
+                    <span class="en">Name <span class="required">*</span></span>
+                  </label>
+                  <input type="text" id="f-name" name="name" autocomplete="name" required>
+                </div>
+                <div class="form-group">
+                  <label for="f-email">
+                    <span class="ja">メールアドレス <span class="required">*</span></span>
+                    <span class="en">Email <span class="required">*</span></span>
+                  </label>
+                  <input type="email" id="f-email" name="email" autocomplete="email" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="f-service">
+                  <span class="ja">希望するサービス <span class="required">*</span></span>
+                  <span class="en">Service <span class="required">*</span></span>
+                </label>
+                <select id="f-service" name="service" required>
+                  <!-- Options populated by JS for bilingual support -->
+                </select>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="f-org">
+                    <span class="ja">団体名・イベント名</span>
+                    <span class="en">Organization / Event</span>
+                  </label>
+                  <input type="text" id="f-org" name="organization" autocomplete="organization">
+                </div>
+                <div class="form-group">
+                  <label for="f-date">
+                    <span class="ja">希望日</span>
+                    <span class="en">Preferred Date</span>
+                  </label>
+                  <input type="text" id="f-date" name="preferred_date" placeholder="e.g. 2026-09-15">
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="f-message">
+                  <span class="ja">お問い合わせ内容 <span class="required">*</span></span>
+                  <span class="en">Message <span class="required">*</span></span>
+                </label>
+                <textarea id="f-message" name="message" rows="5" required></textarea>
+              </div>
+
+              <div class="form-foot">
+                <p class="form-note">
+                  <span class="required">*</span>
+                  <span class="ja">は必須項目です</span>
+                  <span class="en"> Required fields</span>
+                </p>
+                <button type="submit" class="btn btn-vermillion btn-lg">
+                  <span class="ja">送信する</span>
+                  <span class="en">Send Message</span>
+                </button>
+              </div>
+
+            </form>
+
+            <div class="form-success hidden" id="form-success" aria-live="polite">
+              <div class="success-check">✓</div>
+              <h3>
+                <span class="ja">送信が完了しました。</span>
+                <span class="en">Message sent!</span>
+              </h3>
+              <p>
+                <span class="ja">お問い合わせありがとうございます。2〜3営業日以内にご連絡します。</span>
+                <span class="en">Thank you for reaching out. I'll be in touch within 2–3 business days.</span>
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
     </main>
 
+    <!-- ===== FOOTER ===== -->
     <footer class="site-footer">
-      <p>© SORA KATO. Draft site for personal activity introduction.</p>
+      <div class="footer-inner">
+        <p class="footer-brand">SORA</p>
+        <p class="footer-tagline">
+          <span class="ja">世界中に、祭りが生まれる瞬間を。</span>
+          <span class="en">Creating festivals that connect people around the world.</span>
+        </p>
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <a href="#about">About</a>
+          <a href="#globe"><span class="ja">活動地図</span><span class="en">Globe</span></a>
+          <a href="#services"><span class="ja">サービス</span><span class="en">Services</span></a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div class="footer-sns">
+          <a href="https://www.instagram.com/kato.soora/" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+            </svg>
+          </a>
+        </div>
+        <p class="footer-copy">© 2026 Sora Kato. All rights reserved.</p>
+      </div>
     </footer>
 
     <script src="script.js"></script>
