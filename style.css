@@ -828,7 +828,11 @@ h1, h2, h3, p { margin-top: 0; }
   font-weight: 700;
   color: var(--gold);
 }
-.vision-banner .ja { margin-bottom: 16px; }
+.vision-banner .ja {
+  margin-bottom: 16px;
+  font-size: clamp(1.05rem, 5.1vw, 3rem);
+  white-space: nowrap;
+}
 
 /* ================================================================
    CONTACT
