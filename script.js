@@ -124,36 +124,125 @@ updateSelectOptions();
 
 const contactForm = document.getElementById("contact-form");
 const formSuccess = document.getElementById("form-success");
+const formError = document.getElementById("form-error");
 
 if (contactForm) {
-  contactForm.addEventListener("submit", e => {
-    e.preventDefault();
-    let valid = true;
-    ["f-name", "f-email", "f-service", "f-message"].forEach(id => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const empty = !el.value.trim();
-      el.classList.toggle("error", empty);
-      if (empty) valid = false;
-    });
-    if (!valid) return;
+  const submitButton = contactForm.querySelector("[type='submit']");
+  let isSubmitting = false;
 
-    /*
-     * TODO: Wire up a real form backend here.
-     * Option A — Formspree: add action="https://formspree.io/f/XXXXXXXX" method="POST" to <form>
-     * Option B — Netlify Forms: add name="contact" data-netlify="true" to <form>
-     * Currently shows success UI immediately (demo mode).
-     */
-    const btn = contactForm.querySelector("[type='submit']");
-    btn.disabled = true;
-    setTimeout(() => {
+  function setSubmitButtonLoading(loading) {
+    if (!submitButton) return;
+    submitButton.disabled = loading;
+    const ja = submitButton.querySelector(".ja");
+    const en = submitButton.querySelector(".en");
+    if (ja) ja.textContent = loading ? "送信中..." : "送信する";
+    if (en) en.textContent = loading ? "Sending..." : "Send Message";
+  }
+
+  function showFormError(jaMessage, enMessage) {
+    if (!formError) return;
+    const ja = formError.querySelector(".ja");
+    const en = formError.querySelector(".en");
+    if (ja) ja.textContent = jaMessage;
+    if (en) en.textContent = enMessage;
+    formError.classList.remove("hidden");
+  }
+
+  function hideFormError() {
+    if (formError) formError.classList.add("hidden");
+  }
+
+  function validateContactForm() {
+    let valid = true;
+    contactForm.querySelectorAll("[required]").forEach(el => {
+      const invalid = !el.value.trim() || !el.checkValidity();
+      el.classList.toggle("error", invalid);
+      if (invalid) {
+        el.setAttribute("aria-invalid", "true");
+        valid = false;
+      } else {
+        el.removeAttribute("aria-invalid");
+      }
+    });
+    if (!valid) {
+      showFormError(
+        "必須項目とメールアドレスの形式を確認してください。",
+        "Please check the required fields and email address format."
+      );
+    }
+    return valid;
+  }
+
+  function getFormspreeErrorMessage(result) {
+    if (!result) return "";
+    if (Array.isArray(result.errors) && result.errors.length) {
+      return result.errors
+        .map(error => error.message || error.code || error.field)
+        .filter(Boolean)
+        .join(" / ");
+    }
+    return result.error || result.message || "";
+  }
+
+  contactForm.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (isSubmitting) return;
+
+    hideFormError();
+    if (!validateContactForm()) return;
+
+    isSubmitting = true;
+    setSubmitButtonLoading(true);
+
+    const formData = new FormData(contactForm);
+    const senderName = formData.get("name")?.toString().trim() || "お名前未入力";
+    formData.set("subject", `【SORA Website】お問い合わせ：${senderName}`);
+
+    try {
+      const response = await fetch(contactForm.action, {
+        method: "POST",
+        body: formData,
+        headers: { Accept: "application/json" },
+      });
+      let result = null;
+      try {
+        result = await response.json();
+      } catch {
+        result = null;
+      }
+
+      if (!response.ok) {
+        const detail = getFormspreeErrorMessage(result);
+        const suffix = detail ? ` (${detail})` : "";
+        showFormError(
+          `送信できませんでした。入力内容を確認して、もう一度お試しください。${suffix}`,
+          `We couldn't send your message. Please check your entries and try again.${suffix}`
+        );
+        return;
+      }
+
+      contactForm.reset();
       contactForm.classList.add("hidden");
-      formSuccess.classList.remove("hidden");
-    }, 500);
+      if (formSuccess) formSuccess.classList.remove("hidden");
+    } catch {
+      showFormError(
+        "通信エラーが発生しました。ネットワーク接続を確認して、もう一度お試しください。",
+        "A network error occurred. Please check your connection and try again."
+      );
+    } finally {
+      isSubmitting = false;
+      setSubmitButtonLoading(false);
+    }
   });
 
   contactForm.querySelectorAll("input,select,textarea").forEach(el => {
-    el.addEventListener("input", () => el.classList.remove("error"));
+    const clearFieldError = () => {
+      el.classList.remove("error");
+      el.removeAttribute("aria-invalid");
+      hideFormError();
+    };
+    el.addEventListener("input", clearFieldError);
+    el.addEventListener("change", clearFieldError);
   });
 }
 
