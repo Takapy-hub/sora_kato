@@ -828,11 +828,7 @@ h1, h2, h3, p { margin-top: 0; }
   font-weight: 700;
   color: var(--gold);
 }
-.vision-banner .ja {
-  margin-bottom: 16px;
-  font-size: clamp(1.05rem, 5.1vw, 3rem);
-  white-space: nowrap;
-}
+.vision-banner .ja { margin-bottom: 16px; }
 
 /* ================================================================
    CONTACT
@@ -1018,7 +1014,10 @@ h1, h2, h3, p { margin-top: 0; }
   font-size: 0.9rem;
   line-height: 1.7;
 }
-.footer-tagline .ja { color: rgba(250,250,247,0.8); }
+.footer-tagline .ja {
+  color: rgba(250,250,247,0.8);
+  white-space: nowrap;
+}
 .footer-tagline .en {
   color: var(--gold);
   font-family: Georgia, "Times New Roman", serif;
@@ -1185,15 +1184,41 @@ h1, h2, h3, p { margin-top: 0; }
 
   /* ── Hero ── */
   .hero {
-    min-height: 92svh;
-    padding-top: 100px;
-    padding-bottom: 64px;
+    min-height: 94svh;
+    align-items: flex-end;
+    padding-top: 86px;
+    padding-bottom: 104px;
   }
-  .hero h1 { font-size: 2.2rem; line-height: 1.05; }
+  .hero-media img,
+  .hero-media video {
+    object-position: 58% 28%;
+    filter: brightness(0.66) saturate(0.84) contrast(0.96);
+  }
+  .hero-shade {
+    background:
+      linear-gradient(180deg, rgba(11,31,56,0.48) 0%, rgba(11,31,56,0.76) 42%, rgba(11,31,56,0.96) 100%),
+      linear-gradient(90deg, rgba(11,31,56,0.94) 0%, rgba(11,31,56,0.68) 66%, rgba(11,31,56,0.5) 100%);
+  }
+  .hero-inner {
+    max-width: 360px;
+  }
+  .eyebrow {
+    margin-bottom: 14px;
+    font-size: 0.56rem;
+    letter-spacing: 0.06em;
+  }
+  .hero h1 {
+    margin-bottom: 18px;
+    font-size: clamp(2rem, 10vw, 2.32rem);
+    line-height: 1.06;
+    text-shadow: 0 4px 22px rgba(0,0,0,0.46);
+  }
   .hero-sub {
-    font-size: 0.9rem;
-    line-height: 1.8;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
+    font-size: 0.88rem;
+    line-height: 1.72;
+    color: rgba(250, 250, 247, 0.94);
+    text-shadow: 0 3px 18px rgba(0,0,0,0.44);
   }
   /* Stack buttons vertically and make them fill the row */
   .hero-buttons {
