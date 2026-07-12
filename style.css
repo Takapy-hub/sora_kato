@@ -25,6 +25,7 @@
   --edge:   clamp(20px, 5vw, 56px);
   --max:    1200px;
   --radius: 10px;
+  --header-height: 72px;
 }
 
 /* ── Reset ── */
@@ -83,7 +84,7 @@ h1, h2, h3, p { margin-top: 0; }
   top: 0; left: 0;
   z-index: 50;
   width: 100%;
-  height: 72px;
+  height: var(--header-height);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1070,7 +1071,7 @@ h1, h2, h3, p { margin-top: 0; }
 @media (max-width: 860px) {
   .site-nav {
     position: fixed;
-    top: 72px; left: 0;
+    top: var(--header-height); left: 0;
     width: 100%;
     flex-direction: column;
     align-items: flex-start;
@@ -1078,12 +1079,19 @@ h1, h2, h3, p { margin-top: 0; }
     padding: 8px var(--edge) 20px;
     background: rgba(250,250,247,0.97);
     box-shadow: 0 20px 40px rgba(11,31,56,0.14);
-    transform: translateY(-110%);
-    transition: transform 220ms ease;
+    transform: translateY(calc(-100% - var(--header-height) - 8px));
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 220ms ease, visibility 0s linear 220ms;
     z-index: 40;
     backdrop-filter: blur(16px);
   }
-  .site-header.is-open .site-nav { transform: translateY(0); }
+  .site-header.is-open .site-nav {
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
 
   .site-nav a {
     width: 100%;
@@ -1135,11 +1143,9 @@ h1, h2, h3, p { margin-top: 0; }
    RESPONSIVE — 520px (スマートフォン)
    ================================================================ */
 @media (max-width: 520px) {
-  html { scroll-padding-top: 64px; }
+  :root { --header-height: 62px; }
 
-  /* ── Header ── */
-  .site-header { height: 62px; }
-  .site-nav { top: 62px; }
+  html { scroll-padding-top: var(--header-height); }
 
   /* ── Section padding: tighter on small screens ── */
   .section { padding: 56px var(--edge); }
