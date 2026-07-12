@@ -569,6 +569,69 @@ h1, h2, h3, p { margin-top: 0; }
   color: var(--muted);
   line-height: 1.75;
 }
+.popup-event-list {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+.popup-event-list[hidden] {
+  display: none;
+}
+.popup-event-item {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms, background 160ms, transform 160ms;
+}
+.popup-event-item:hover,
+.popup-event-item:focus-visible {
+  border-color: var(--gold);
+  background: var(--white);
+  transform: translateY(-1px);
+}
+.popup-event-item.is-active {
+  border-color: var(--gold);
+  background: rgba(212,168,67,0.1);
+}
+.popup-event-thumb {
+  width: 56px;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.popup-event-copy {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+.popup-event-date {
+  font-size: 0.68rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.popup-event-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--navy);
+}
+.popup-event-place {
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--muted);
+}
 
 /* ================================================================
    HAPPI

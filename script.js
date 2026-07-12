@@ -10,6 +10,8 @@ let currentLang = html.getAttribute("data-lang") || "ja";
 
 const langToggleBtn = document.querySelector("[data-lang-toggle]");
 if (langToggleBtn) {
+  langToggleBtn.textContent = currentLang === "ja" ? "EN" : "JP";
+
   langToggleBtn.addEventListener("click", () => {
     currentLang = currentLang === "ja" ? "en" : "ja";
     html.setAttribute("data-lang", currentLang);
@@ -269,6 +271,11 @@ const GLOBE_LOCATIONS = [
     id:        "latrobe",
     shortName: "LATROBE",
     lat: -41.25, lon: 146.41,
+    cluster: {
+      id: "tasmania",
+      shortName: "TAS",
+      name: { ja: "タスマニア", en: "Tasmania" }
+    },
     name:  { ja: "ラトローブ、タスマニア",        en: "Latrobe, Tasmania" },
     event: { ja: "Japanese ARAWA Festival",      en: "Japanese ARAWA Festival" },
     date:  { ja: "2026年2月",                    en: "February 2026" },
@@ -295,6 +302,11 @@ const GLOBE_LOCATIONS = [
     id:        "launceston",
     shortName: "LAUNCESTON",
     lat: -41.43, lon: 147.14,
+    cluster: {
+      id: "tasmania",
+      shortName: "TAS",
+      name: { ja: "タスマニア", en: "Tasmania" }
+    },
     name:  { ja: "ローンセストン、タスマニア",      en: "Launceston, Tasmania" },
     event: { ja: "World Street Eats",            en: "World Street Eats" },
     date:  { ja: "2026年6月",                    en: "June 2026" },
@@ -334,6 +346,7 @@ class Globe {
     this.spinSpeed = 0.003;
     this.frame     = 0;
     this.activeId  = null;
+    this.expandedClusterId = null;
 
     this.landPolygons = null;  /* populated after async fetch */
 
@@ -544,54 +557,275 @@ class Globe {
     ctx.restore();
   }
 
+  _projectLatLon(lat, lon) {
+    const r = this._rotate(this._latLon(lat, lon));
+    const p = this._project(r);
+    return { ...p, z: r.z };
+  }
+
+  _averageLon(locs) {
+    let sin = 0;
+    let cos = 0;
+    locs.forEach(loc => {
+      const rad = loc.lon * Math.PI / 180;
+      sin += Math.sin(rad);
+      cos += Math.cos(rad);
+    });
+    return Math.atan2(sin / locs.length, cos / locs.length) * 180 / Math.PI;
+  }
+
+  _clusterMeta(locs) {
+    const cluster = locs.find(loc => loc.cluster)?.cluster;
+    return {
+      id: cluster?.id || locs[0].id,
+      shortName: cluster?.shortName || locs[0].shortName,
+      name: cluster?.name || locs[0].name
+    };
+  }
+
+  _expandedAngles(count) {
+    if (count === 1) return [Math.PI / 2];
+
+    const start = Math.PI * 0.86;
+    const end = Math.PI * 0.14;
+    return Array.from({ length: count }, (_, i) => {
+      const t = count === 1 ? 0.5 : i / (count - 1);
+      return start + (end - start) * t;
+    });
+  }
+
+  _expandedLabelSides(count) {
+    if (count === 2) return ["top", "bottom"];
+    if (count === 3) return ["top", "bottom", "top"];
+    return [];
+  }
+
+  _keepInsideGlobe(x, y, padding = 12) {
+    const dx = x - this.cx;
+    const dy = y - this.cy;
+    const dist = Math.hypot(dx, dy);
+    const max = this.radius - padding;
+
+    if (dist <= max || dist === 0) return { x, y };
+
+    const scale = max / dist;
+    return {
+      x: this.cx + dx * scale,
+      y: this.cy + dy * scale
+    };
+  }
+
+  _markerItems() {
+    const groups = new Map();
+
+    this.locations.forEach(loc => {
+      const key = loc.cluster?.id ? `cluster:${loc.cluster.id}` : `loc:${loc.id}`;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(loc);
+    });
+
+    const items = [];
+
+    groups.forEach(locs => {
+      const clusterId = locs[0].cluster?.id;
+      const isCluster = Boolean(clusterId && locs.length > 1);
+
+      if (!isCluster) {
+        const p = this._projectLatLon(locs[0].lat, locs[0].lon);
+        if (!p.visible) return;
+
+        items.push({
+          type: "location",
+          id: locs[0].id,
+          loc: locs[0],
+          x: p.x,
+          y: p.y
+        });
+        return;
+      }
+
+      const meta = this._clusterMeta(locs);
+      const anchorLat = locs.reduce((sum, loc) => sum + loc.lat, 0) / locs.length;
+      const anchorLon = this._averageLon(locs);
+      const anchor = this._projectLatLon(anchorLat, anchorLon);
+      if (!anchor.visible) return;
+
+      const expanded = this.expandedClusterId === clusterId;
+      if (!expanded) {
+        items.push({
+          type: "cluster",
+          id: `cluster:${clusterId}`,
+          clusterId,
+          locs,
+          meta,
+          x: anchor.x,
+          y: anchor.y
+        });
+        return;
+      }
+
+      items.push({
+        type: "cluster-anchor",
+        id: `cluster:${clusterId}`,
+        clusterId,
+        locs,
+        meta,
+        x: anchor.x,
+        y: anchor.y
+      });
+
+      const spread = Math.min(64, Math.max(44, this.radius * 0.22));
+      const angles = this._expandedAngles(locs.length);
+      const labelSides = this._expandedLabelSides(locs.length);
+
+      locs.forEach((loc, i) => {
+        const angle = angles[i];
+        const p = this._keepInsideGlobe(
+          anchor.x + Math.cos(angle) * spread,
+          anchor.y + Math.sin(angle) * spread
+        );
+
+        items.push({
+          type: "location",
+          id: loc.id,
+          loc,
+          clusterId,
+          clusterSize: locs.length,
+          expanded: true,
+          anchorX: anchor.x,
+          anchorY: anchor.y,
+          labelSide: labelSides[i] || (Math.sin(angle) > 0.25 ? "bottom" : "top"),
+          x: p.x,
+          y: p.y
+        });
+      });
+    });
+
+    return items;
+  }
+
   _drawMarkers() {
     const ctx   = this.ctx;
     const pulse = 0.5 + 0.5 * Math.sin(this.frame * 0.05);
+    const items = this._markerItems();
 
-    this.locations.forEach(loc => {
-      const r = this._rotate(this._latLon(loc.lat, loc.lon));
-      const p = this._project(r);
-      if (!p.visible) return;
-
-      const active = this.activeId === loc.id;
-      const dot    = active ? 10 : 7;
-
-      /* Outer glow */
-      const glowR = dot * (2.2 + pulse * (active ? 1.4 : 0.8));
-      const glow  = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, glowR);
-      glow.addColorStop(0, "rgba(212,168,67,0.55)");
-      glow.addColorStop(1, "rgba(212,168,67,0)");
+    ctx.save();
+    ctx.strokeStyle = "rgba(245,200,66,0.45)";
+    ctx.lineWidth = 1.2;
+    items.forEach(item => {
+      if (!item.expanded) return;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
-      ctx.fillStyle = glow;
-      ctx.fill();
-
-      /* Ring */
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, dot * 1.9, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(212,168,67,${0.3 + pulse * 0.3})`;
-      ctx.lineWidth = 1.2;
+      ctx.moveTo(item.anchorX, item.anchorY);
+      ctx.lineTo(item.x, item.y);
       ctx.stroke();
-
-      /* Core dot */
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, dot, 0, Math.PI * 2);
-      ctx.fillStyle = active ? "#f5c842" : "#d4a843";
-      ctx.fill();
-      ctx.strokeStyle = active ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.5)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-
-      /* Label */
-      ctx.save();
-      ctx.textAlign    = "center";
-      ctx.font         = `bold ${active ? 11 : 10}px system-ui,sans-serif`;
-      ctx.fillStyle    = active ? "#f5c842" : "rgba(255,255,255,0.9)";
-      ctx.shadowColor  = "rgba(0,0,0,0.9)";
-      ctx.shadowBlur   = 5;
-      ctx.fillText(loc.shortName, p.x, p.y - dot - 7);
-      ctx.restore();
     });
+    ctx.restore();
+
+    items.forEach(item => {
+      if (item.type === "cluster" || item.type === "cluster-anchor") {
+        this._drawClusterMarker(item, pulse);
+      } else {
+        this._drawLocationMarker(item, pulse);
+      }
+    });
+  }
+
+  _drawClusterMarker(item, pulse) {
+    const ctx = this.ctx;
+    const active = this.activeId === item.id;
+    const expanded = item.type === "cluster-anchor";
+    const dot = expanded ? 8 : active ? 16 : 14;
+
+    const glowR = dot * (2.2 + pulse * (active ? 1.2 : 0.7));
+    const glow  = ctx.createRadialGradient(item.x, item.y, 0, item.x, item.y, glowR);
+    glow.addColorStop(0, "rgba(212,168,67,0.58)");
+    glow.addColorStop(1, "rgba(212,168,67,0)");
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, glowR, 0, Math.PI * 2);
+    ctx.fillStyle = glow;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, dot * (expanded ? 1.55 : 1.75), 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(245,200,66,${0.42 + pulse * 0.28})`;
+    ctx.lineWidth = expanded ? 1 : 1.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, dot, 0, Math.PI * 2);
+    ctx.fillStyle = active ? "#f5c842" : "#d4a843";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.82)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `900 ${expanded ? 8 : 12}px system-ui,sans-serif`;
+    ctx.fillStyle = "#07162a";
+    ctx.fillText(expanded ? item.meta.shortName : String(item.locs.length), item.x, item.y + 0.5);
+    ctx.restore();
+
+    if (expanded) return;
+
+    ctx.save();
+    ctx.textAlign    = "center";
+    ctx.font         = `bold ${active ? 11 : 10}px system-ui,sans-serif`;
+    ctx.fillStyle    = active ? "#f5c842" : "rgba(255,255,255,0.92)";
+    ctx.shadowColor  = "rgba(0,0,0,0.9)";
+    ctx.shadowBlur   = 5;
+    ctx.fillText(`${item.meta.shortName} x${item.locs.length}`, item.x, item.y - dot - 9);
+    ctx.restore();
+  }
+
+  _drawLocationMarker(item, pulse) {
+    const ctx = this.ctx;
+    const loc = item.loc;
+    const active = this.activeId === loc.id;
+    const dot = active ? 10 : item.expanded ? 8 : 7;
+
+    const glowR = dot * (2.2 + pulse * (active ? 1.4 : 0.8));
+    const glow  = ctx.createRadialGradient(item.x, item.y, 0, item.x, item.y, glowR);
+    glow.addColorStop(0, "rgba(212,168,67,0.55)");
+    glow.addColorStop(1, "rgba(212,168,67,0)");
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, glowR, 0, Math.PI * 2);
+    ctx.fillStyle = glow;
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, dot * 1.9, 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(212,168,67,${0.3 + pulse * 0.3})`;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(item.x, item.y, dot, 0, Math.PI * 2);
+    ctx.fillStyle = active ? "#f5c842" : "#d4a843";
+    ctx.fill();
+    ctx.strokeStyle = active ? "rgba(255,255,255,0.9)" : "rgba(255,255,255,0.5)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.textAlign    = "center";
+    ctx.font         = `bold ${active ? 11 : 10}px system-ui,sans-serif`;
+    ctx.fillStyle    = active ? "#f5c842" : "rgba(255,255,255,0.9)";
+    ctx.shadowColor  = "rgba(0,0,0,0.9)";
+    ctx.shadowBlur   = 5;
+
+    const labelOffset = dot + 7;
+    if (item.expanded && item.clusterSize > 3 && !active) {
+      ctx.restore();
+      return;
+    }
+
+    const labelY = item.labelSide === "bottom"
+      ? item.y + labelOffset + 10
+      : item.y - labelOffset;
+    ctx.fillText(loc.shortName, item.x, labelY);
+    ctx.restore();
   }
 
   /* ── Animation loop ── */
@@ -604,17 +838,41 @@ class Globe {
     requestAnimationFrame(() => this._tick());
   }
 
-  /* ── Hit test: returns location if click is within HIT_R pixels of a marker ── */
+  _activateMarker(item) {
+    if (item.type === "cluster" || item.type === "cluster-anchor") {
+      this.expandedClusterId = item.clusterId;
+      this.activeId = item.id;
+      showGlobePopup(item);
+      return;
+    }
+
+    this.expandedClusterId = item.clusterId || null;
+    this.activeId = item.loc.id;
+    showGlobePopup(item.loc);
+  }
+
+  activateLocation(id) {
+    const loc = this.locations.find(item => item.id === id);
+    if (!loc) return;
+
+    this.expandedClusterId = loc.cluster?.id || null;
+    this.activeId = loc.id;
+    showGlobePopup(loc);
+  }
+
+  /* ── Hit test: returns marker item if click is within HIT_R pixels ── */
   _hitTest(x, y) {
     const HIT_R = 44;   /* generous hit area, especially important on mobile */
     let best  = null;
-    let bestD = HIT_R;
-    this.locations.forEach(loc => {
-      const r = this._rotate(this._latLon(loc.lat, loc.lon));
-      const p = this._project(r);
-      if (!p.visible) return;
-      const d = Math.hypot(x - p.x, y - p.y);
-      if (d < bestD) { bestD = d; best = loc; }
+    let bestD = Infinity;
+
+    this._markerItems().forEach(item => {
+      const d = Math.hypot(x - item.x, y - item.y);
+      const itemHitR = item.type === "cluster" ? 48 : HIT_R;
+      if (d < itemHitR && d < bestD) {
+        bestD = d;
+        best = item;
+      }
     });
     return best;
   }
@@ -665,11 +923,8 @@ class Globe {
       /* Ignore if this was a drag (not a clean click) */
       if (this._didDrag) { this._didDrag = false; return; }
       const { x, y } = this._toCanvasCoords(e.clientX, e.clientY);
-      const loc = this._hitTest(x, y);
-      if (loc) {
-        this.activeId = loc.id;
-        showGlobePopup(loc);
-      }
+      const item = this._hitTest(x, y);
+      if (item) this._activateMarker(item);
     });
 
     /* ── Touch ── */
@@ -704,11 +959,8 @@ class Globe {
       const dy = t.clientY - this.touchStartY;
       if (Math.hypot(dx, dy) < 12) {
         const { x, y } = this._toCanvasCoords(t.clientX, t.clientY);
-        const loc = this._hitTest(x, y);
-        if (loc) {
-          this.activeId = loc.id;
-          showGlobePopup(loc);
-        }
+        const item = this._hitTest(x, y);
+        if (item) this._activateMarker(item);
       }
     }, { passive: true });
 
@@ -729,12 +981,11 @@ function showGlobePopup(loc) {
   const popup = document.getElementById("globe-popup");
   if (!popup) return;
 
-  document.getElementById("popup-photo").src  = loc.photo;
-  document.getElementById("popup-photo").alt  = loc.event[currentLang];
-  document.getElementById("popup-date").textContent  = loc.date[currentLang];
-  document.getElementById("popup-event").textContent = loc.event[currentLang];
-  document.getElementById("popup-place").textContent = loc.name[currentLang];
-  document.getElementById("popup-desc").textContent  = loc.desc[currentLang];
+  if (loc.locs?.length) {
+    showGlobeClusterPopup(loc);
+  } else {
+    showGlobeLocationPopup(loc);
+  }
 
   popup.classList.remove("hidden");
 
@@ -742,6 +993,69 @@ function showGlobePopup(loc) {
   if (window.innerWidth < 1080) {
     setTimeout(() => popup.scrollIntoView({ behavior: "smooth", block: "nearest" }), 60);
   }
+}
+
+function showGlobeLocationPopup(loc) {
+  const eventList = document.getElementById("popup-event-list");
+  const popupDesc = document.getElementById("popup-desc");
+
+  document.getElementById("popup-photo").src  = loc.photo;
+  document.getElementById("popup-photo").alt  = loc.event[currentLang];
+  document.getElementById("popup-date").textContent  = loc.date[currentLang];
+  document.getElementById("popup-event").textContent = loc.event[currentLang];
+  document.getElementById("popup-place").textContent = loc.name[currentLang];
+
+  popupDesc.textContent = loc.desc[currentLang];
+  popupDesc.hidden = false;
+
+  if (eventList) {
+    eventList.innerHTML = "";
+    eventList.hidden = true;
+  }
+}
+
+function showGlobeClusterPopup(cluster) {
+  const eventList = document.getElementById("popup-event-list");
+  const popupDesc = document.getElementById("popup-desc");
+  const places = cluster.locs.map(loc => loc.name[currentLang].split("、")[0].split(",")[0]).join(" / ");
+
+  document.getElementById("popup-photo").src = cluster.locs[0].photo;
+  document.getElementById("popup-photo").alt = cluster.meta.name[currentLang];
+  document.getElementById("popup-date").textContent = currentLang === "ja"
+    ? `${cluster.locs.length}件の活動`
+    : `${cluster.locs.length} Activities`;
+  document.getElementById("popup-event").textContent = cluster.meta.name[currentLang];
+  document.getElementById("popup-place").textContent = places;
+
+  popupDesc.hidden = true;
+  popupDesc.textContent = "";
+
+  if (!eventList) return;
+
+  eventList.innerHTML = "";
+  eventList.hidden = false;
+
+  cluster.locs.forEach(loc => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = `popup-event-item${loc.id === window.globe?.activeId ? " is-active" : ""}`;
+    button.innerHTML = `
+      <img class="popup-event-thumb" src="${loc.photo}" alt="">
+      <span class="popup-event-copy">
+        <span class="popup-event-date">${loc.date[currentLang]}</span>
+        <span class="popup-event-title">${loc.event[currentLang]}</span>
+        <span class="popup-event-place">${loc.name[currentLang]}</span>
+      </span>
+    `;
+    button.addEventListener("click", () => {
+      if (window.globe) {
+        window.globe.activateLocation(loc.id);
+      } else {
+        showGlobePopup(loc);
+      }
+    });
+    eventList.appendChild(button);
+  });
 }
 
 function refreshGlobePopup() {
@@ -753,7 +1067,10 @@ if (popupClose) {
   popupClose.addEventListener("click", () => {
     document.getElementById("globe-popup").classList.add("hidden");
     _activeGlobeLoc = null;
-    if (window.globe) window.globe.activeId = null;
+    if (window.globe) {
+      window.globe.activeId = null;
+      window.globe.expandedClusterId = null;
+    }
   });
 }
 
