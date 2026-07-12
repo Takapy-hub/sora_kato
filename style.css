@@ -1063,6 +1063,12 @@ h1, h2, h3, p { margin-top: 0; }
   font-size: 0.76rem;
   opacity: 0.45;
 }
+.footer-credit {
+  margin: 8px 0 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+  opacity: 0.35;
+}
 
 /* ================================================================
    RESPONSIVE — 1080px
