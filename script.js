@@ -260,12 +260,12 @@ const GLOBE_LOCATIONS = [
     lat: 35.0, lon: 137.0,
     name:  { ja: "日本",                        en: "Japan" },
     event: { ja: "よさこい活動",                 en: "Yosakoi Activities" },
-    date:  { ja: "約10年間",                     en: "Past 10 years" },
+    date:  { ja: "2017-2025",                    en: "2017-2025" },
     desc:  {
-      ja: "約10年間にわたり、よさこいの踊り手、チーム代表、作品制作、イベント運営として日本各地の祭りや大会に参加してきた。",
-      en: "Over 10 years of Yosakoi involvement in Japan — dancer, team leader, choreographer, and event organizer across festivals nationwide."
+      ja: "北海道から愛知まで、日本各地のよさこい・祭りイベントに出演。踊り手、チーム代表、作品制作、イベント運営などを経験してきた。",
+      en: "Performed at Yosakoi and festival events across Japan, from Hokkaido to Aichi, while also working as a dancer, team leader, choreographer, and event organizer."
     },
-    photo: "assets/images/IMG_1097.JPG"
+    photo: "assets/images/S__40747033_0.jpg"
   },
   {
     id:        "latrobe",
@@ -1083,24 +1083,4 @@ if (globeCanvas) {
       window.globe = new Globe(globeCanvas);
     });
   });
-}
-
-/* ── Hero video: enforce autoplay for mobile Safari ─────────────── */
-const heroVideo = document.querySelector(".hero-video");
-if (heroVideo) {
-  heroVideo.muted        = true;
-  heroVideo.defaultMuted = true;
-
-  const tryPlay = () => heroVideo.play().catch(() => {});
-
-  // Call play() immediately — iOS Safari starts loading and plays when ready.
-  // Do NOT wait for loadeddata: iOS ignores preload="auto" and the event never fires.
-  tryPlay();
-
-  // Belt-and-suspenders: also try on these events in case play() resolves before load
-  heroVideo.addEventListener("canplay",        tryPlay, { once: true });
-  heroVideo.addEventListener("loadedmetadata", tryPlay, { once: true });
-
-  // Last resort: first user touch triggers play if Low Power Mode blocked autoplay
-  document.addEventListener("touchstart", tryPlay, { once: true, passive: true });
 }
